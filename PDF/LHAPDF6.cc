@@ -143,6 +143,8 @@ bool ThePEG::LHAPDF::canHandleParticle(tcPDPtr particle) const {
     return abs(particle->id()) == pplus || abs(particle->id()) == n0;
   else if(abs(thePID)==piplus)
     return abs(particle->id()) == piplus;
+  else if(abs(thePID)==Kplus)
+    return abs(particle->id()) == Kplus;
   else
     return false;
 }
@@ -221,13 +223,24 @@ double ThePEG::LHAPDF::xfx(tcPDPtr particle, tcPDPtr parton,
   case cbar:
     return maxFlav() < abspid ? 0.0 : thePDF->xfxQ2(pid,x,Q2);
   case s:
+    switch ( particle->id() ) {
+    case Kplus:
+    case Kminus:    return thePDF->xfxQ2(s*thePID/particle->id(),x,Q2);
+    default:        return thePDF->xfxQ2(s,x,Q2);
+    }
   case sbar:
-    return thePDF->xfxQ2(pid,x,Q2);
+    switch ( particle->id() ) {
+    case Kplus:
+    case Kminus:    return thePDF->xfxQ2(sbar*thePID/particle->id(),x,Q2);
+    default:        return thePDF->xfxQ2(sbar,x,Q2);
+    }
   case u:
     switch ( particle->id() ) {
     case n0:        return thePDF->xfxQ2(d   ,x,Q2);
     case pbarminus: return thePDF->xfxQ2(ubar,x,Q2);
     case nbar0:     return thePDF->xfxQ2(dbar,x,Q2);
+    case Kplus:
+    case Kminus:
     case piplus:
     case piminus:   return thePDF->xfxQ2(u*thePID/particle->id(),x,Q2);
     case pplus:
@@ -238,6 +251,8 @@ double ThePEG::LHAPDF::xfx(tcPDPtr particle, tcPDPtr parton,
     case n0:        return thePDF->xfxQ2(dbar,x,Q2);
     case pbarminus: return thePDF->xfxQ2(u   ,x,Q2);
     case nbar0:     return thePDF->xfxQ2(d   ,x,Q2);
+    case Kplus:
+    case Kminus:
     case piplus:
     case piminus:   return thePDF->xfxQ2(ubar*thePID/particle->id(),x,Q2);
     case pplus:
@@ -317,7 +332,18 @@ double ThePEG::LHAPDF::xfvx(tcPDPtr particle, tcPDPtr parton,
   case c:
   case cbar:
   case s:
+    switch ( particle->id() ) {
+    case Kplus:  return 0.;
+    case Kminus: return thePDF->xfxQ2(thePID/particle->id()*s,x,Q2)-thePDF->xfxQ2(thePID/particle->id()*sbar,x,Q2);
+    default: return 0.0;
+    }
   case sbar:
+    switch ( particle->id() ) {
+    case Kplus:    return thePDF->xfxQ2(thePID/particle->id()*sbar,x,Q2)-thePDF->xfxQ2(thePID/particle->id()*s,x,Q2);
+    case Kminus:   return 0.;
+    default: return 0.0;
+    }
+    
   case ParticleID::gamma:
     return 0.0;
   case u:
@@ -326,7 +352,10 @@ double ThePEG::LHAPDF::xfvx(tcPDPtr particle, tcPDPtr parton,
     case pbarminus: return 0.0;
     case nbar0: return 0.0;
     case pplus: return thePDF->xfxQ2(u,x,Q2) - thePDF->xfxQ2(ubar,x,Q2);
-    case piplus: return thePDF->xfxQ2(thePID/particle->id()*u,x,Q2)-thePDF->xfxQ2(thePID/particle->id()*ubar,x,Q2);
+    case piplus:
+    case Kplus:
+      return thePDF->xfxQ2(thePID/particle->id()*u,x,Q2)-thePDF->xfxQ2(thePID/particle->id()*ubar,x,Q2);
+    case Kminus:
     case piminus:   return 0.;
     default: return 0.0;
     }
@@ -335,7 +364,9 @@ double ThePEG::LHAPDF::xfvx(tcPDPtr particle, tcPDPtr parton,
     case n0: return 0.0;
     case pbarminus: return thePDF->xfxQ2(u,x,Q2) - thePDF->xfxQ2(ubar,x,Q2);
     case nbar0:     return thePDF->xfxQ2(d,x,Q2) - thePDF->xfxQ2(dbar,x,Q2);
+    case Kplus:
     case piplus:    return 0.;
+    case Kminus:
     case piminus:   return thePDF->xfxQ2(thePID/particle->id()*ubar,x,Q2)-thePDF->xfxQ2(thePID/particle->id()*u,x,Q2);
     case pplus:
     default: return 0.0;
@@ -400,7 +431,17 @@ double ThePEG::LHAPDF::xfsx(tcPDPtr particle, tcPDPtr parton,
   case cbar:
     return maxFlav() < abspid ? 0.0 : thePDF->xfxQ2(pid,x,Q2);
   case s:
+    switch ( particle->id() ) {
+    case Kplus:     return thePDF->xfxQ2(thePID/particle->id()*s   ,x,Q2);
+    case Kminus:    return thePDF->xfxQ2(thePID/particle->id()*sbar,x,Q2);
+    default:        return thePDF->xfxQ2(s   ,x,Q2);
+    }
   case sbar:
+    switch ( particle->id() ) {
+    case Kplus:     return thePDF->xfxQ2(thePID/particle->id()*s   ,x,Q2);
+    case Kminus:    return thePDF->xfxQ2(thePID/particle->id()*sbar,x,Q2);
+    default:        return thePDF->xfxQ2(sbar,x,Q2);
+    }
     return thePDF->xfxQ2(pid,x,Q2);
   case u:
     switch ( particle->id() ) {
@@ -408,7 +449,9 @@ double ThePEG::LHAPDF::xfsx(tcPDPtr particle, tcPDPtr parton,
     case pbarminus: return thePDF->xfxQ2(ubar,x,Q2);
     case nbar0:     return thePDF->xfxQ2(dbar,x,Q2);
     case pplus:     return thePDF->xfxQ2(ubar,x,Q2);
+    case Kplus:
     case piplus:    return thePDF->xfxQ2(thePID/particle->id()*ubar,x,Q2);
+    case Kminus:
     case piminus:   return thePDF->xfxQ2(thePID/particle->id()*u   ,x,Q2);
     default:        return thePDF->xfxQ2(u   ,x,Q2);
     }
@@ -417,7 +460,9 @@ double ThePEG::LHAPDF::xfsx(tcPDPtr particle, tcPDPtr parton,
     case n0:        return thePDF->xfxQ2(dbar,x,Q2);
     case pbarminus: return thePDF->xfxQ2(ubar,x,Q2);
     case nbar0:     return thePDF->xfxQ2(dbar,x,Q2);
+    case Kplus:
     case piplus:    return thePDF->xfxQ2(thePID/particle->id()*ubar,x,Q2);
+    case Kminus:
     case piminus:   return thePDF->xfxQ2(thePID/particle->id()*u   ,x,Q2);
     case pplus:
     default:        return thePDF->xfxQ2(ubar,x,Q2);
@@ -428,7 +473,9 @@ double ThePEG::LHAPDF::xfsx(tcPDPtr particle, tcPDPtr parton,
     case pbarminus: return thePDF->xfxQ2(dbar,x,Q2);
     case nbar0:     return thePDF->xfxQ2(ubar,x,Q2);
     case pplus:     return thePDF->xfxQ2(dbar,x,Q2);
+    case Kplus:
     case piplus:    return thePDF->xfxQ2(thePID/particle->id()*d   ,x,Q2);
+    case Kminus:
     case piminus:   return thePDF->xfxQ2(thePID/particle->id()*dbar,x,Q2);
     default:        return thePDF->xfxQ2(d   ,x,Q2);
     }
@@ -437,7 +484,9 @@ double ThePEG::LHAPDF::xfsx(tcPDPtr particle, tcPDPtr parton,
     case n0:        return thePDF->xfxQ2(ubar,x,Q2);
     case pbarminus: return thePDF->xfxQ2(dbar,x,Q2);
     case nbar0:     return thePDF->xfxQ2(ubar,x,Q2);
+    case Kplus:
     case piplus:    return thePDF->xfxQ2(thePID/particle->id()*d   ,x,Q2);
+    case Kminus:
     case piminus:   return thePDF->xfxQ2(thePID/particle->id()*dbar,x,Q2);
     case pplus:
     default:        return thePDF->xfxQ2(dbar,x,Q2);
